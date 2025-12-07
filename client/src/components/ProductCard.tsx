@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ShoppingBag, Check } from "lucide-react";
+import { Link } from "wouter";
 import type { Product } from "@shared/schema";
 import { useCart } from "@/lib/cartContext";
 import { useState } from "react";
@@ -26,15 +27,17 @@ export function ProductCard({ product }: ProductCardProps) {
       className="group overflow-visible bg-latte-beige border-0 rounded-lg shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
       data-testid={`card-product-${product.id}`}
     >
-      <div className="aspect-square overflow-hidden rounded-t-lg">
-        <img
-          src={product.image}
-          alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          loading="lazy"
-          data-testid={`img-product-${product.id}`}
-        />
-      </div>
+      <Link href={`/product/${product.id}`} className="block">
+        <div className="aspect-square overflow-hidden rounded-t-lg cursor-pointer">
+          <img
+            src={product.image}
+            alt={product.name}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            loading="lazy"
+            data-testid={`img-product-${product.id}`}
+          />
+        </div>
+      </Link>
       
       <div className="p-5 md:p-6 space-y-4">
         <div className="space-y-2">
@@ -45,12 +48,14 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.category}
           </span>
           
-          <h3 
-            className="font-display text-lg md:text-xl font-semibold text-latte-mocha leading-tight line-clamp-2"
-            data-testid={`text-name-${product.id}`}
-          >
-            {product.name}
-          </h3>
+          <Link href={`/product/${product.id}`}>
+            <h3 
+              className="font-display text-lg md:text-xl font-semibold text-latte-mocha leading-tight line-clamp-2 hover:text-latte-gold transition-colors cursor-pointer"
+              data-testid={`text-name-${product.id}`}
+            >
+              {product.name}
+            </h3>
+          </Link>
           
           <p 
             className="font-body text-sm text-latte-mocha/70 line-clamp-2"

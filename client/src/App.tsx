@@ -10,12 +10,14 @@ import { Chatbot } from "@/components/Chatbot";
 import Home from "@/pages/Home";
 import Checkout from "@/pages/Checkout";
 import Success from "@/pages/Success";
+import ProductDetail from "@/pages/ProductDetail";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/product/:id" component={ProductDetail} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/success" component={Success} />
       <Route component={NotFound} />
