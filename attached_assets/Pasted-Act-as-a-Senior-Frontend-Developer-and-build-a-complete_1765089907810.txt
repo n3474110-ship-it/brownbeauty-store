@@ -1,0 +1,41 @@
+Act as a Senior Frontend Developer and build a complete, luxury e-commerce website for a brand called "BrownBeauty". The site must use HTML, Tailwind CSS, and JavaScript.
+
+Follow these strict requirements:
+
+### 1. Design System (The "Latte" Aesthetic)
+* **Color Palette:** Use a base of Off-White (#FAFAFA) and Latte Beige (#F5E6D3). Use Dark Mocha (#4A3B32) for primary buttons and text. Use Gold (#D4A373) for accents.
+* **Typography:** Use 'Playfair Display' for headings (luxury feel) and 'Inter' or 'Lato' for body text.
+* **Layout:** Responsive grid layout for products.
+
+### 2. Product Inventory (Strictly Hair Care)
+Create a JavaScript array containing ONLY these specific products (do not create shoes or bags):
+* "Argan Oil Rejuvenating Shampoo" - $24.00
+* "Silk Protein Conditioner" - $26.00
+* "Keratin Hair Mask Treatment" - $35.00
+* "Rosemary Scalp Serum" - $29.00
+* "Bamboo Wide-Tooth Detangler" - $12.00
+* "Heat Protectant Spray" - $18.00
+* Use high-quality Unsplash images related to hair/spa for each.
+
+### 3. Core Features
+* **Product Listing:** Display products in a grid with "Add to Cart" buttons.
+* **Shopping Cart:** Implement a slide-out cart drawer or a dedicated cart section. It must save items to LocalStorage so data persists on refresh. Users must be able to increase/decrease quantity and remove items.
+* **Checkout Page:** A clean form collecting Name, Email, and Address. Display a full Order Summary (Subtotal + $5.00 Shipping + Tax).
+
+### 4. Razorpay Integration (Dummy Mode)
+* Add a "Pay Now" button on the Checkout page.
+* Include the Razorpay checkout script: <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+* Write a function to trigger the Razorpay popup using a dummy key (use "rzp_test_1DP5mmOlF5G5ag" or similar test key).
+* On payment success, clear the cart and show a "Thank You for your Order!" success message.
+
+### 5. AI Customer Support Chatbot
+* Create a floating chat widget icon in the bottom-right corner.
+* When clicked, open a chat window.
+* The "Bot" should automatically welcome the user.
+* Implement simple logic:
+    * If user types "shipping", reply: "We ship within 2-3 business days."
+    * If user types "dry hair", reply: "For dry hair, we recommend the Argan Oil Shampoo and Hair Mask."
+    * If user types "refund", reply: "You can request a refund within 30 days of purchase."
+    * Default reply: "I'm a demo bot, but our support team is available at support@brownbeauty.com."
+
+Build this as a single-page application feel or linked HTML pages. Ensure the UI is polished and elegant.
