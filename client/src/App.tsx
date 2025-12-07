@@ -2,24 +2,35 @@ import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { CartProvider } from "@/lib/cartContext";
-import { Header } from "@/components/Header";
-import { CartDrawer } from "@/components/CartDrawer";
-import { Chatbot } from "@/components/Chatbot";
-import Home from "@/pages/Home";
-import Checkout from "@/pages/Checkout";
-import Success from "@/pages/Success";
-import ProductDetail from "@/pages/ProductDetail";
 import NotFound from "@/pages/not-found";
+import { WishlistProvider } from "@/lib/wishlistContext";
+import { CartProvider } from "@/lib/cartContext";
+
+import Home from "@/pages/home";
+import ProductPage from "@/pages/product";
+import FAQ from "@/pages/faq";
+import Shipping from "@/pages/shipping";
+import Returns from "@/pages/returns";
+import Wishlist from "@/pages/wishlist";
+import Checkout from "@/pages/checkout";
+import Shop from "@/pages/shop"; // 1. IMPORT THIS
+
+import Header from "@/components/header";
+import Footer from "@/components/footer";
+import Chatbot from "@/components/chatbot";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/product/:id" component={ProductDetail} />
+      <Route path="/shop" component={Shop} /> {/* 2. ADD THIS ROUTE */}
+      <Route path="/product/:id" component={ProductPage} />
+      <Route path="/wishlist" component={Wishlist} />
       <Route path="/checkout" component={Checkout} />
-      <Route path="/success" component={Success} />
+      <Route path="/faq" component={FAQ} />
+      <Route path="/shipping" component={Shipping} />
+      <Route path="/returns" component={Returns} />
+
       <Route component={NotFound} />
     </Switch>
   );
@@ -28,19 +39,19 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <CartProvider>
-          <div className="min-h-screen bg-latte-offwhite">
+      <CartProvider>
+        <WishlistProvider>
+          <div className="flex flex-col min-h-screen">
             <Header />
-            <main>
+            <main className="flex-grow">
               <Router />
             </main>
-            <CartDrawer />
+            <Footer />
             <Chatbot />
           </div>
           <Toaster />
-        </CartProvider>
-      </TooltipProvider>
+        </WishlistProvider>
+      </CartProvider>
     </QueryClientProvider>
   );
 }
