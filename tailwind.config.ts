@@ -81,11 +81,19 @@ export default {
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",
         },
+        latte: {
+          offwhite: "#FAFAFA",
+          beige: "#F5E6D3",
+          mocha: "#4A3B32",
+          gold: "#D4A373",
+        },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
+        sans: ["Inter", "var(--font-sans)", "system-ui", "sans-serif"],
+        serif: ["Playfair Display", "var(--font-serif)", "Georgia", "serif"],
         mono: ["var(--font-mono)"],
+        display: ["Playfair Display", "Georgia", "serif"],
+        body: ["Inter", "system-ui", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {

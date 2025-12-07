@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, doublePrecision } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -16,3 +16,95 @@ export const insertUserSchema = createInsertSchema(users).pick({
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+// Product schema
+export interface Product {
+  id: string;
+  name: string;
+  price: number;
+  description: string;
+  image: string;
+  category: string;
+}
+
+// Cart item schema
+export interface CartItem {
+  product: Product;
+  quantity: number;
+}
+
+// Order schema
+export interface Order {
+  id: string;
+  customerName: string;
+  email: string;
+  address: string;
+  items: CartItem[];
+  subtotal: number;
+  shipping: number;
+  tax: number;
+  total: number;
+  paymentId?: string;
+  status: "pending" | "paid" | "shipped" | "delivered";
+}
+
+// Checkout form schema
+export const checkoutFormSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  address: z.string().min(10, "Please enter a complete address"),
+});
+
+export type CheckoutFormData = z.infer<typeof checkoutFormSchema>;
+
+// Products data
+export const products: Product[] = [
+  {
+    id: "1",
+    name: "Argan Oil Rejuvenating Shampoo",
+    price: 24.00,
+    description: "Luxurious shampoo infused with pure Moroccan argan oil to restore shine and strength to damaged hair.",
+    image: "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=600&h=600&fit=crop",
+    category: "shampoo"
+  },
+  {
+    id: "2",
+    name: "Silk Protein Conditioner",
+    price: 26.00,
+    description: "Deep conditioning treatment enriched with silk proteins for incredibly soft, manageable hair.",
+    image: "https://images.unsplash.com/photo-1526947425960-945c6e72858f?w=600&h=600&fit=crop",
+    category: "conditioner"
+  },
+  {
+    id: "3",
+    name: "Keratin Hair Mask Treatment",
+    price: 35.00,
+    description: "Intensive repair mask with keratin complex to strengthen and restore severely damaged hair.",
+    image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600&h=600&fit=crop",
+    category: "treatment"
+  },
+  {
+    id: "4",
+    name: "Rosemary Scalp Serum",
+    price: 29.00,
+    description: "Stimulating scalp treatment with rosemary extract to promote healthy hair growth and scalp health.",
+    image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=600&h=600&fit=crop",
+    category: "serum"
+  },
+  {
+    id: "5",
+    name: "Bamboo Wide-Tooth Detangler",
+    price: 12.00,
+    description: "Eco-friendly bamboo comb designed for gentle detangling without breakage or damage.",
+    image: "https://images.unsplash.com/photo-1522338140262-f46f5913618a?w=600&h=600&fit=crop",
+    category: "tools"
+  },
+  {
+    id: "6",
+    name: "Heat Protectant Spray",
+    price: 18.00,
+    description: "Lightweight protective spray that shields hair from heat damage up to 450°F while adding shine.",
+    image: "https://images.unsplash.com/photo-1597354984706-fac992d9306f?w=600&h=600&fit=crop",
+    category: "styling"
+  }
+];
