@@ -13,7 +13,8 @@ import Shipping from "@/pages/shipping";
 import Returns from "@/pages/returns";
 import Wishlist from "@/pages/wishlist";
 import Checkout from "@/pages/checkout";
-import Shop from "@/pages/shop"; // 1. IMPORT THIS
+import Shop from "@/pages/shop";
+import Quiz from "@/pages/quiz";
 
 import Header from "@/components/header";
 import Footer from "@/components/footer";
@@ -23,7 +24,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/shop" component={Shop} /> {/* 2. ADD THIS ROUTE */}
+      <Route path="/shop" component={Shop} />
+      <Route path="/quiz" component={Quiz} />
       <Route path="/product/:id" component={ProductPage} />
       <Route path="/wishlist" component={Wishlist} />
       <Route path="/checkout" component={Checkout} />

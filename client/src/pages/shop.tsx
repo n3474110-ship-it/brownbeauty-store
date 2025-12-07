@@ -32,11 +32,11 @@ export default function Shop() {
   }, [selectedCategories, selectedConcerns, selectedHairTypes, sortOption]);
 
   const addToCart = (product: Product) => {
-    const existingCart = JSON.parse(localStorage.getItem('brownbeauty_cart') || '[]');
-    const existingItemIndex = existingCart.findIndex((item: any) => item.id === product.id);
+    const existingCart = JSON.parse(localStorage.getItem('rootrituals_cart') || '[]');
+    const existingItemIndex = existingCart.findIndex((item: any) => item.product?.id === product.id);
     if (existingItemIndex > -1) existingCart[existingItemIndex].quantity += 1;
     else existingCart.push({ product, quantity: 1, selectedSize: "Standard" });
-    localStorage.setItem('brownbeauty_cart', JSON.stringify(existingCart));
+    localStorage.setItem('rootrituals_cart', JSON.stringify(existingCart));
     window.dispatchEvent(new Event('cart-updated'));
     toast({ title: "Added to Cart", description: `${product.name} added.` });
   };
@@ -56,6 +56,7 @@ export default function Shop() {
               checked={state.includes(option)}
               onCheckedChange={() => toggleFilter(option, state, setState)}
               className="border-[#4A3B32] data-[state=checked]:bg-[#4A3B32] data-[state=checked]:text-white"
+              data-testid={`checkbox-${title.toLowerCase()}-${option.toLowerCase().replace(/[\/\s]/g, '-')}`}
             />
             <label htmlFor={`${title}-${option}`} className="text-sm text-gray-600 cursor-pointer capitalize hover:text-[#D4A373]">{option}</label>
           </div>
@@ -68,9 +69,9 @@ export default function Shop() {
     <div className="min-h-screen bg-[#FAFAFA] font-sans pt-24 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center text-sm text-gray-500 mb-8">
-          <Link href="/"><span className="hover:text-[#4A3B32] cursor-pointer">Home</span></Link>
+          <Link href="/"><span className="hover:text-[#4A3B32] cursor-pointer" data-testid="link-breadcrumb-home">Home</span></Link>
           <span className="mx-2">/</span>
-          <span className="text-[#4A3B32] font-medium">Shop All</span>
+          <span className="text-[#4A3B32] font-medium" data-testid="text-breadcrumb-current">Shop All</span>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-10">
@@ -78,7 +79,13 @@ export default function Shop() {
             <div className="sticky top-28 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-xl font-serif font-bold text-[#4A3B32]">Filters</h2>
-                <button onClick={() => {setSelectedCategories([]); setSelectedConcerns([]); setSelectedHairTypes([]);}} className="text-xs text-[#D4A373] hover:underline">Clear All</button>
+                <button 
+                  onClick={() => {setSelectedCategories([]); setSelectedConcerns([]); setSelectedHairTypes([]);}} 
+                  className="text-xs text-[#D4A373] hover:underline"
+                  data-testid="button-clear-filters"
+                >
+                  Clear All
+                </button>
               </div>
               <FilterSection title="Category" options={getUniqueValues("category")} state={selectedCategories} setState={setSelectedCategories} />
               <FilterSection title="Concern" options={getUniqueValues("concern")} state={selectedConcerns} setState={setSelectedConcerns} />
@@ -88,10 +95,24 @@ export default function Shop() {
 
           <main className="flex-1">
             <div className="flex flex-wrap justify-between items-center mb-8 gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-              <p className="text-gray-500 text-sm">Showing <strong className="text-[#4A3B32]">{filteredProducts.length}</strong> products</p>
+              <p className="text-gray-500 text-sm" data-testid="text-product-count">
+                Showing <strong className="text-[#4A3B32]">{filteredProducts.length}</strong> products
+              </p>
               <div className="flex items-center gap-3">
-                <Button variant="outline" className="lg:hidden border-[#E5E5E5] text-[#4A3B32]" onClick={() => setMobileFiltersOpen(true)}><Filter className="w-4 h-4 mr-2" /> Filters</Button>
-                <select value={sortOption} onChange={(e) => setSortOption(e.target.value)} className="bg-white border border-[#E5E5E5] text-[#4A3B32] text-sm rounded-md px-3 py-2 focus:outline-none focus:border-[#4A3B32]">
+                <Button 
+                  variant="outline" 
+                  className="lg:hidden border-[#E5E5E5] text-[#4A3B32]" 
+                  onClick={() => setMobileFiltersOpen(true)}
+                  data-testid="button-mobile-filters"
+                >
+                  <Filter className="w-4 h-4 mr-2" /> Filters
+                </Button>
+                <select 
+                  value={sortOption} 
+                  onChange={(e) => setSortOption(e.target.value)} 
+                  className="bg-white border border-[#E5E5E5] text-[#4A3B32] text-sm rounded-md px-3 py-2 focus:outline-none focus:border-[#4A3B32]"
+                  data-testid="select-sort"
+                >
                   <option value="featured">Featured</option>
                   <option value="price-low">Price: Low to High</option>
                   <option value="price-high">Price: High to Low</option>
@@ -103,16 +124,27 @@ export default function Shop() {
             {filteredProducts.length === 0 ? (
               <div className="text-center py-20 bg-white rounded-xl border border-dashed border-gray-200">
                 <p className="text-gray-400 text-lg">No products match your filters.</p>
-                <button onClick={() => {setSelectedCategories([]); setSelectedConcerns([]); setSelectedHairTypes([]);}} className="text-[#4A3B32] underline mt-2">Clear Filters</button>
+                <button 
+                  onClick={() => {setSelectedCategories([]); setSelectedConcerns([]); setSelectedHairTypes([]);}} 
+                  className="text-[#4A3B32] underline mt-2"
+                  data-testid="button-clear-filters-empty"
+                >
+                  Clear Filters
+                </button>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProducts.map((product) => (
-                  <div key={product.id} className="group bg-white rounded-xl border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300">
+                  <div 
+                    key={product.id} 
+                    className="group bg-white rounded-xl border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300"
+                    data-testid={`card-product-${product.id}`}
+                  >
                     <Link href={`/product/${product.id}`}>
                       <div className="relative aspect-square bg-gray-100 overflow-hidden cursor-pointer">
                         <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-700"/>
                         {product.isBestseller && <span className="absolute top-2 left-2 bg-[#D4A373] text-white text-[10px] uppercase font-bold px-2 py-1 tracking-wider">Best Seller</span>}
+                        {product.isNew && <span className="absolute top-2 right-2 bg-[#4A3B32] text-white text-[10px] uppercase font-bold px-2 py-1 tracking-wider">New</span>}
                         <div className="absolute inset-x-0 bottom-0 p-4 opacity-0 group-hover:opacity-100 transition duration-300 flex justify-center">
                           <Button className="w-full bg-white/90 backdrop-blur text-[#4A3B32] hover:bg-[#4A3B32] hover:text-white transition shadow-lg">View Details</Button>
                         </div>
@@ -123,15 +155,20 @@ export default function Shop() {
                       <Link href={`/product/${product.id}`}>
                         <h3 className="font-serif text-lg text-[#4A3B32] font-bold leading-tight mb-2 cursor-pointer hover:text-[#D4A373] transition">{product.name}</h3>
                       </Link>
+                      <p className="text-sm text-gray-500 mb-3 line-clamp-2">{product.description}</p>
                       <div className="flex items-center justify-between mt-4">
                         <div className="flex items-center gap-1">
                           <Star className="w-3.5 h-3.5 fill-[#D4A373] text-[#D4A373]" />
                           <span className="text-sm text-gray-500 font-medium">{product.rating}</span>
                         </div>
-                        {/* UPDATED TO RUPEE */}
-                        <span className="text-lg font-bold text-gray-900">₹{product.price.toLocaleString()}</span>
+                        <span className="text-lg font-bold text-gray-900" data-testid={`text-price-${product.id}`}>₹{product.price.toLocaleString()}</span>
                       </div>
-                      <Button onClick={() => addToCart(product)} variant="ghost" className="w-full mt-4 border border-[#E5E5E5] text-[#4A3B32] hover:bg-[#4A3B32] hover:text-white hover:border-[#4A3B32]">
+                      <Button 
+                        onClick={() => addToCart(product)} 
+                        variant="ghost" 
+                        className="w-full mt-4 border border-[#E5E5E5] text-[#4A3B32] hover:bg-[#4A3B32] hover:text-white hover:border-[#4A3B32]"
+                        data-testid={`button-add-cart-${product.id}`}
+                      >
                         <ShoppingCart className="w-4 h-4 mr-2" /> Add to Cart
                       </Button>
                     </div>
@@ -142,7 +179,30 @@ export default function Shop() {
           </main>
         </div>
       </div>
-      {/* Mobile drawer code omitted for brevity but logic is same */}
+
+      {mobileFiltersOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setMobileFiltersOpen(false)} />
+          <div className="absolute right-0 top-0 h-full w-80 bg-white p-6 overflow-y-auto">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-serif font-bold text-[#4A3B32]">Filters</h2>
+              <button onClick={() => setMobileFiltersOpen(false)} data-testid="button-close-mobile-filters">
+                <X className="w-6 h-6 text-[#4A3B32]" />
+              </button>
+            </div>
+            <FilterSection title="Category" options={getUniqueValues("category")} state={selectedCategories} setState={setSelectedCategories} />
+            <FilterSection title="Concern" options={getUniqueValues("concern")} state={selectedConcerns} setState={setSelectedConcerns} />
+            <FilterSection title="Hair Type" options={getUniqueValues("hairType")} state={selectedHairTypes} setState={setSelectedHairTypes} />
+            <Button 
+              className="w-full mt-6 bg-[#4A3B32] text-white hover:bg-[#3E3129]"
+              onClick={() => setMobileFiltersOpen(false)}
+              data-testid="button-apply-filters"
+            >
+              Apply Filters
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

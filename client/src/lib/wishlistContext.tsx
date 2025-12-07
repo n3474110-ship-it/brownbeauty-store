@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { Product } from "../../../shared/schema";
 import { useToast } from "@/hooks/use-toast";
 
@@ -15,17 +15,15 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Product[]>([]);
   const { toast } = useToast();
 
-  // Load from LocalStorage on start
   useEffect(() => {
-    const saved = localStorage.getItem("brownbeauty_wishlist");
+    const saved = localStorage.getItem("rootrituals_wishlist");
     if (saved) {
       setItems(JSON.parse(saved));
     }
   }, []);
 
-  // Save to LocalStorage whenever items change
   useEffect(() => {
-    localStorage.setItem("brownbeauty_wishlist", JSON.stringify(items));
+    localStorage.setItem("rootrituals_wishlist", JSON.stringify(items));
   }, [items]);
 
   const addToWishlist = (product: Product) => {

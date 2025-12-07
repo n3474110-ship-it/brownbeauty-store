@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE - BrownBeauty Latte Aesthetic */
+/* LIGHT MODE - Root Rituals Latte Aesthetic */
 :root {
   --button-outline: rgba(74, 59, 50, .15);
   --badge-outline: rgba(74, 59, 50, .08);

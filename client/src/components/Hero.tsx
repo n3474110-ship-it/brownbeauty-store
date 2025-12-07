@@ -36,16 +36,16 @@ export function Hero() {
             className="font-display text-5xl md:text-6xl lg:text-7xl font-bold text-latte-offwhite leading-tight"
             data-testid="hero-title"
           >
-            BrownBeauty
+            Root Rituals
           </h1>
           
           <p 
             className="font-body text-lg md:text-xl text-latte-offwhite/90 max-w-2xl mx-auto leading-relaxed"
             data-testid="hero-description"
           >
-            Luxury Hair Care for Natural Beauty. Transform your hair with our 
-            collection of premium, naturally-inspired treatments crafted for 
-            beautiful, healthy hair.
+            Authentic Indian Hair Care. Transform your hair with our 
+            collection of trusted brands like Mamaearth, Forest Essentials, 
+            and Kama Ayurveda.
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">

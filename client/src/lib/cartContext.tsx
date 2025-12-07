@@ -18,9 +18,9 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_KEY = "brownbeauty_cart";
-const SHIPPING_COST = 5.00;
-const TAX_RATE = 0.08;
+const CART_STORAGE_KEY = "rootrituals_cart";
+const SHIPPING_COST = 99;
+const TAX_RATE = 0.18;
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => {
@@ -34,6 +34,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    window.dispatchEvent(new Event('cart-updated'));
   }, [items]);
 
   const addToCart = (product: Product) => {
@@ -79,7 +80,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const getShipping = () => (items.length > 0 ? SHIPPING_COST : 0);
+  const getShipping = () => (getSubtotal() >= 1000 ? 0 : (items.length > 0 ? SHIPPING_COST : 0));
 
   const getTax = () => getSubtotal() * TAX_RATE;
 

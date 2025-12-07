@@ -1,8 +1,8 @@
-# BrownBeauty Luxury E-Commerce
+# Root Rituals - Authentic Indian Hair Care
 
 ## Overview
 
-BrownBeauty is a luxury e-commerce platform specializing in premium hair care products. The application features a sophisticated product catalog, shopping cart functionality with local storage persistence, integrated payment processing via Razorpay, and an AI-powered customer support chatbot. The design follows a refined "Latte" aesthetic with a carefully curated color palette and typography system inspired by high-end beauty retailers like Sephora and Glossier.
+Root Rituals is an e-commerce platform specializing in authentic Indian hair care products. The application features a curated catalog of products from trusted brands like Mamaearth, Forest Essentials, Kama Ayurveda, and more, all with INR pricing. Key features include a Hair Quiz for personalized recommendations, shopping cart with local storage persistence, integrated payment processing via Razorpay, and an AI-powered customer support chatbot. The design follows a refined "Latte" aesthetic with a carefully curated color palette inspired by luxury beauty retailers.
 
 ## User Preferences
 
@@ -16,16 +16,19 @@ Preferred communication style: Simple, everyday language.
 
 **Routing**: Wouter for lightweight client-side routing with the following pages:
 - Home page with hero section and product grid
+- Shop page with filters by category, concern, and hair type
+- Quiz page for personalized product recommendations
+- Product detail page with tabs for benefits, ingredients, directions, and reviews
 - Checkout page with order form
-- Success page for post-purchase confirmation
-- 404 Not Found page
+- Wishlist page for saved products
+- FAQ, Shipping, and Returns information pages
 
 **State Management**:
-- React Context API for cart state management (`CartProvider`)
+- React Context API for cart state management (`CartProvider`) and wishlist (`WishlistProvider`)
 - TanStack React Query (v5) for server state management and API data fetching
-- Local Storage for cart persistence across sessions
+- Local Storage for cart and wishlist persistence (keys: `rootrituals_cart`, `rootrituals_wishlist`)
 
-**UI Component Library**: Shadcn/ui components built on Radix UI primitives with Tailwind CSS for styling. The component library uses the "new-york" style variant with custom theming.
+**UI Component Library**: Shadcn/ui components built on Radix UI primitives with Tailwind CSS for styling.
 
 **Design System**:
 - **Color Palette**: Off-White (#FAFAFA), Latte Beige (#F5E6D3), Dark Mocha (#4A3B32), and Gold (#D4A373)
@@ -33,10 +36,11 @@ Preferred communication style: Simple, everyday language.
 - **Layout**: Responsive design with max-width containers (max-w-7xl) and consistent spacing units
 
 **Key Features**:
-- Shopping cart drawer with slide-in animation from the right
-- Real-time cart item count and subtotal calculations
-- Product cards with hover effects and "Add to Cart" functionality
-- AI chatbot widget with floating button in bottom-right corner
+- Hair Quiz with step-by-step questions and personalized product recommendations
+- Shopping cart drawer with slide-in animation
+- Wishlist functionality with heart icons
+- Product filtering by category, concern, and hair type
+- AI chatbot widget for customer support
 - Responsive navigation header with mobile menu support
 
 ### Backend Architecture
@@ -48,13 +52,9 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/products/:id` - Retrieve single product by ID
 - `POST /api/orders` - Create new order with server-side price validation
 
-**Storage Strategy**: In-memory storage implementation (`MemStorage` class) for development. The storage interface (`IStorage`) is designed to be easily swappable with database implementations.
+**Storage Strategy**: In-memory storage implementation (`MemStorage` class) for development.
 
-**Session Management**: The application is configured to use `connect-pg-simple` for PostgreSQL-based session storage, though currently using in-memory storage for products and orders.
-
-**Data Validation**: Zod schemas for runtime type validation on both client and server, with `drizzle-zod` integration for database schema validation.
-
-**Build Process**: Custom esbuild configuration for server bundling with dependency allowlisting to reduce cold start times. Client built separately using Vite.
+**Data Validation**: Zod schemas for runtime type validation on both client and server.
 
 ### Data Storage Solutions
 
@@ -63,54 +63,37 @@ Preferred communication style: Simple, everyday language.
 - Migrations directory: `./migrations`
 - Database credentials provided via `DATABASE_URL` environment variable
 
-**Database Schema**:
-- Users table with UUID primary keys, username, and password fields
-- Product interface defining hair care product structure
-- Order interface tracking customer information, items, pricing, and payment status
+**Product Catalog**: 20 authentic Indian hair care products with INR pricing (₹299 - ₹2,899):
+- Categories: Shampoo, Conditioner, Hair Oil, Hair Serum, Hair Mask, Hair Mist
+- Brands: Mamaearth, Forest Essentials, Kama Ayurveda, WOW Skin Science, Indulekha, Biotique, Khadi Natural, SoulTree, Juicy Chemistry, Plum
 
-**Product Catalog**: Static product array containing six luxury hair care items:
-1. Argan Oil Rejuvenating Shampoo ($24.00)
-2. Silk Protein Conditioner ($26.00)
-3. Keratin Hair Mask Treatment ($35.00)
-4. Rosemary Scalp Serum ($29.00)
-5. Bamboo Wide-Tooth Detangler ($12.00)
-6. Heat Protectant Spray ($18.00)
-
-Each product includes high-quality Unsplash imagery related to hair/spa aesthetics.
-
-**Cart Persistence**: Client-side storage using browser LocalStorage with the key `brownbeauty_cart`, ensuring cart contents persist across page refreshes and browser sessions.
+**Cart Persistence**: Client-side storage using browser LocalStorage with the key `rootrituals_cart`, ensuring cart contents persist across page refreshes and browser sessions.
 
 ### External Dependencies
 
 **Payment Processing**: 
 - Razorpay integration for checkout functionality
-- Test mode configuration using dummy API keys (e.g., `rzp_test_1DP5mmOlF5G5ag`)
-- Payment popup triggered on checkout page "Pay Now" button
-- Order completion flow clears cart and redirects to success page upon payment confirmation
+- INR currency support
+- Test mode configuration
+- Order completion flow clears cart and redirects on payment confirmation
 
-**Image CDN**: Unsplash API for product and hero section imagery, providing high-quality luxury spa and hair care lifestyle photos.
+**Image CDN**: Unsplash API for product and hero section imagery.
 
 **Third-Party Libraries**:
-- Radix UI for accessible component primitives (dialogs, popovers, dropdowns, etc.)
+- Radix UI for accessible component primitives
 - TanStack React Query for data fetching and caching
 - React Hook Form with Zod resolver for form validation
-- Embla Carousel for potential product carousels
-- Class Variance Authority (CVA) for component variant management
+- Lucide React for icons
 - Tailwind CSS with PostCSS for styling
 
-**Development Tools**:
-- Replit-specific plugins for runtime error overlay, cartographer, and dev banner (development environment only)
-- TSX for TypeScript execution in development
-- Drizzle Kit for database migrations
-
-**Chatbot Logic**: Simple rule-based customer support bot with predefined responses for common queries:
-- Shipping information
-- Hair type recommendations
-- Refund policy
-- Cart inquiry
-- Default fallback to email support
+**Chatbot Logic**: Rule-based customer support bot with responses for:
+- Product recommendations by concern
+- Shipping information (free over ₹1,000)
+- Hair Quiz promotion
+- Return policy
+- Contact support (support@rootrituals.in)
 
 **Shipping and Tax Calculation**:
-- Fixed shipping cost: $5.00
-- Tax rate: 8% of subtotal
+- Free shipping on orders over ₹1,000
+- Standard shipping: ₹99
 - Server-side validation ensures pricing integrity during order creation

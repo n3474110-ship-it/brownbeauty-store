@@ -3,7 +3,6 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 
-// 1. DATABASE TABLES & AUTH
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
@@ -18,7 +17,6 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
-// 2. CHECKOUT SCHEMA
 export const checkoutFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
@@ -27,7 +25,6 @@ export const checkoutFormSchema = z.object({
 
 export type CheckoutFormData = z.infer<typeof checkoutFormSchema>;
 
-// 3. PRODUCT INTERFACES
 export interface Product {
   id: string;
   name: string;
@@ -51,166 +48,332 @@ export interface CartItem {
   selectedSize?: string;
 }
 
-// 4. UPDATED PRODUCT DATA (INR PRICING)
+export interface QuizAnswers {
+  hairType: string;
+  concern: string;
+  texture: string;
+  routine: string;
+}
+
 export const products: Product[] = [
-  {
-    id: "1",
-    name: "Argan Oil Rejuvenating Shampoo",
-    price: 1999, // Changed from 24
-    description: "Deeply nourishing shampoo for dry and damaged hair.",
-    image: "https://images.unsplash.com/photo-1585232561307-3f8035252835?auto=format&fit=crop&w=600&q=80",
-    category: "shampoo",
-    hairType: "Dry/Damaged",
-    concern: "Damage",
-    rating: 4.8,
-    isBestseller: true,
-    isNew: false,
-    ingredients: "Argan Oil, Vitamin E, Keratin, Aloe Vera",
-    benefits: "Restores shine, Reduces frizz, Strengthens roots",
-    directions: "Apply to wet hair. Massage into scalp for 2 minutes. Rinse thoroughly."
+  { 
+    id: "1", 
+    name: "Mamaearth Onion Shampoo", 
+    price: 349, 
+    description: "Hair fall control with Onion Oil & Plant Keratin.", 
+    image: "https://images.unsplash.com/photo-1629198727546-f9e785340eb4?auto=format&fit=crop&w=600&q=80", 
+    category: "Shampoo", 
+    hairType: "All Types", 
+    concern: "Hair Fall", 
+    rating: 4.2, 
+    isBestseller: true, 
+    isNew: false, 
+    ingredients: "Onion Oil, Plant Keratin", 
+    benefits: "Reduces hair fall, strengthens roots", 
+    directions: "Apply to wet hair, massage, rinse thoroughly." 
   },
-  {
-    id: "2",
-    name: "Silk Protein Conditioner",
-    price: 2199, // Changed from 26
-    description: "Smooths frizz and adds shine with natural silk proteins.",
-    image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80",
-    category: "conditioner",
-    hairType: "Frizzy",
-    concern: "Frizz",
-    rating: 4.7,
-    isBestseller: true,
-    isNew: false,
-    ingredients: "Silk Protein, Shea Butter, Coconut Oil",
-    benefits: "Detangles instantly, Adds mirror-like shine",
-    directions: "Apply to lengths and ends. Leave for 3-5 minutes. Rinse with cool water."
+  { 
+    id: "2", 
+    name: "Forest Essentials Bhringraj Cleanser", 
+    price: 1575, 
+    description: "Ayurvedic cleanser for hair thinning.", 
+    image: "https://images.unsplash.com/photo-1556228720-19873de3995d?auto=format&fit=crop&w=600&q=80", 
+    category: "Shampoo", 
+    hairType: "Thinning", 
+    concern: "Hair Fall", 
+    rating: 4.8, 
+    isBestseller: false, 
+    isNew: false, 
+    ingredients: "Bhringraj, Shikakai", 
+    benefits: "Promotes hair growth, reduces thinning", 
+    directions: "Massage into scalp, leave for 2 mins, rinse." 
   },
-  {
-    id: "3",
-    name: "Keratin Hair Mask Treatment",
-    price: 2899, // Changed from 35
-    description: "Intensive repair mask for strengthened hair bonds.",
-    image: "https://images.unsplash.com/photo-1556228720-19873de3995d?auto=format&fit=crop&w=600&q=80",
-    category: "treatment",
-    hairType: "Damaged",
-    concern: "Damage",
-    rating: 4.9,
-    isBestseller: false,
-    isNew: true,
-    ingredients: "Hydrolyzed Keratin, Biotin, Jojoba Oil",
-    benefits: "Repairs damage, Prevents breakage, Deep hydration",
-    directions: "Use weekly. Apply generously to damp hair. Leave for 15 mins. Rinse well."
+  { 
+    id: "3", 
+    name: "Bare Anatomy Anti-Dandruff Shampoo", 
+    price: 499, 
+    description: "With Salicylic Acid & Biotin.", 
+    image: "https://images.unsplash.com/photo-1608248597279-f99d160bfbc8?auto=format&fit=crop&w=600&q=80", 
+    category: "Shampoo", 
+    hairType: "Oily/Dandruff", 
+    concern: "Dandruff", 
+    rating: 4.4, 
+    isBestseller: true, 
+    isNew: true, 
+    ingredients: "Salicylic Acid, Biotin", 
+    benefits: "Clears dandruff, soothes scalp", 
+    directions: "Apply to wet scalp, massage gently, rinse." 
   },
-  {
-    id: "4",
-    name: "Rosemary Scalp Serum",
-    price: 2399, // Changed from 29
-    description: "Promotes hair growth and scalp health.",
-    image: "https://images.unsplash.com/photo-1629198727546-f9e785340eb4?auto=format&fit=crop&w=600&q=80",
-    category: "serum",
-    hairType: "Thinning",
-    concern: "Growth",
-    rating: 4.6,
-    isBestseller: false,
-    isNew: true,
-    ingredients: "Rosemary Oil, Peppermint, Tea Tree Oil",
-    benefits: "Stimulates growth, Soothes itchiness, Removes buildup",
-    directions: "Apply drops directly to scalp. Massage gently. Do not rinse."
+  { 
+    id: "4", 
+    name: "Love Beauty & Planet Argan", 
+    price: 650, 
+    description: "Calm your frizz with organic Argan Oil.", 
+    image: "https://images.unsplash.com/photo-1585232561307-3f8035252835?auto=format&fit=crop&w=600&q=80", 
+    category: "Shampoo", 
+    hairType: "Frizzy/Dry", 
+    concern: "Frizz", 
+    rating: 4.5, 
+    isBestseller: false, 
+    isNew: false, 
+    ingredients: "Argan Oil, Lavender", 
+    benefits: "Smooths frizz, adds shine", 
+    directions: "Lather on wet hair, rinse with lukewarm water." 
   },
-  {
-    id: "5",
-    name: "Bamboo Wide-Tooth Detangler",
-    price: 999, // Changed from 12
-    description: "Gentle detangling to prevent breakage.",
-    image: "https://images.unsplash.com/photo-1571781926291-28059f04f454?auto=format&fit=crop&w=600&q=80",
-    category: "tools",
-    hairType: "Curly/Wavy",
-    concern: "Breakage",
-    rating: 5.0,
-    isBestseller: false,
-    isNew: false,
-    ingredients: "100% Natural Bamboo",
-    benefits: "Anti-static, Eco-friendly, Gentle on wet hair",
-    directions: "Start detangling from the ends and work your way up to the roots."
+  { 
+    id: "5", 
+    name: "Dabur Amla Hair Oil", 
+    price: 265, 
+    description: "Trusted secret for strong hair.", 
+    image: "https://images.unsplash.com/photo-1608248597279-f99d160bfbc8?auto=format&fit=crop&w=600&q=80", 
+    category: "Hair Oil", 
+    hairType: "All Types", 
+    concern: "Strength", 
+    rating: 4.5, 
+    isBestseller: true, 
+    isNew: false, 
+    ingredients: "Amla, Veg Oil", 
+    benefits: "Strong, dark hair", 
+    directions: "Massage into scalp, leave overnight." 
   },
-  {
-    id: "6",
-    name: "Heat Protectant Spray",
-    price: 1499, // Changed from 18
-    description: "Shields hair from heat damage up to 450°F.",
-    image: "https://images.unsplash.com/photo-1624456733284-81498b3c678a?auto=format&fit=crop&w=600&q=80",
-    category: "styling",
-    hairType: "All",
-    concern: "Protection",
-    rating: 4.5,
-    isBestseller: true,
-    isNew: false,
-    ingredients: "Thermal Guard Complex, Argan Oil",
-    benefits: "Protects up to 450°F, Adds shine, Non-greasy",
-    directions: "Spray evenly on damp hair before blow-drying."
+  { 
+    id: "6", 
+    name: "Kama Ayurveda Bringadi", 
+    price: 1295, 
+    description: "Intensive ayurvedic treatment.", 
+    image: "https://images.unsplash.com/photo-1608248597279-f99d160bfbc8?auto=format&fit=crop&w=600&q=80", 
+    category: "Hair Oil", 
+    hairType: "Damaged", 
+    concern: "Hair Fall", 
+    rating: 4.9, 
+    isBestseller: true, 
+    isNew: false, 
+    ingredients: "Bhringraj, Indigo", 
+    benefits: "Prevents graying, promotes growth", 
+    directions: "Apply to scalp, leave for 30 mins, wash." 
   },
-  {
-    id: "7",
-    name: "Organic Coconut Hair Oil",
-    price: 1799,
-    description: "Pure organic oil for deep hydration.",
-    image: "https://images.unsplash.com/photo-1608248597279-f99d160bfbc8?auto=format&fit=crop&w=600&q=80",
-    category: "oil",
-    hairType: "Dry",
-    concern: "Dryness",
-    rating: 4.7,
-    isBestseller: true,
-    isNew: false,
-    ingredients: "Cold Pressed Coconut Oil, Vitamin E",
-    benefits: "Deep conditioning, Prevents protein loss",
-    directions: "Warm oil in hands and massage into scalp. Leave overnight."
+  { 
+    id: "7", 
+    name: "Parachute Aloe Vera Oil", 
+    price: 180, 
+    description: "Light coconut oil for soft hair.", 
+    image: "https://images.unsplash.com/photo-1608248597279-f99d160bfbc8?auto=format&fit=crop&w=600&q=80", 
+    category: "Hair Oil", 
+    hairType: "Dry", 
+    concern: "Dryness", 
+    rating: 4.3, 
+    isBestseller: false, 
+    isNew: false, 
+    ingredients: "Coconut, Aloe", 
+    benefits: "Deep nourishment, soft hair", 
+    directions: "Massage gently, leave for 1 hour." 
   },
-  {
-    id: "8",
-    name: "Volumizing Root Mousse",
-    price: 1599,
-    description: "Adds lift and volume without stickiness.",
-    image: "https://images.unsplash.com/photo-1631729371254-42c2892f0e6e?auto=format&fit=crop&w=600&q=80",
-    category: "styling",
-    hairType: "Fine/Flat",
-    concern: "Volume",
-    rating: 4.4,
-    isBestseller: false,
-    isNew: true,
-    ingredients: "Rice Protein, Aloe Vera",
-    benefits: "Adds volume, Lightweight hold",
-    directions: "Apply small amount to damp roots before blow-drying upside down."
+  { 
+    id: "8", 
+    name: "Dove Hair Fall Rescue", 
+    price: 210, 
+    description: "Reduces hair fall by 98%.", 
+    image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80", 
+    category: "Conditioner", 
+    hairType: "Weak", 
+    concern: "Hair Fall", 
+    rating: 4.4, 
+    isBestseller: false, 
+    isNew: false, 
+    ingredients: "Nutri-Lock Actives", 
+    benefits: "Reduces breakage, strengthens", 
+    directions: "Apply after shampoo, leave 2 mins, rinse." 
   },
-  {
-    id: "9",
-    name: "Curl Defining Cream",
-    price: 1699,
-    description: "Enhances natural curls and reduces frizz.",
-    image: "https://images.unsplash.com/photo-1599305090598-fe179d501227?auto=format&fit=crop&w=600&q=80",
-    category: "styling",
-    hairType: "Curly",
-    concern: "Frizz",
-    rating: 4.8,
-    isBestseller: true,
-    isNew: false,
-    ingredients: "Shea Butter, Flaxseed Oil",
-    benefits: "Defines curls, Eliminates frizz",
-    directions: "Rake through soaking wet hair. Scrunch and air dry."
+  { 
+    id: "9", 
+    name: "Dove Deep Repair Mask", 
+    price: 380, 
+    description: "Intensive repair in 5 mins.", 
+    image: "https://images.unsplash.com/photo-1556228720-19873de3995d?auto=format&fit=crop&w=600&q=80", 
+    category: "Treatment", 
+    hairType: "Damaged", 
+    concern: "Damage Repair", 
+    rating: 4.7, 
+    isBestseller: false, 
+    isNew: true, 
+    ingredients: "Keratin Actives", 
+    benefits: "Reconstructs hair, adds shine", 
+    directions: "Apply to damp hair, wait 5 mins, rinse." 
   },
-  {
-    id: "10",
-    name: "Dry Shampoo Fresh Volume",
-    price: 1249,
-    description: "Refreshes hair instantly between washes.",
-    image: "https://images.unsplash.com/photo-1623696144866-1c2583259838?auto=format&fit=crop&w=600&q=80",
-    category: "shampoo",
-    hairType: "Oily",
-    concern: "Volume",
-    rating: 4.6,
-    isBestseller: false,
-    isNew: false,
-    ingredients: "Rice Starch, Charcoal",
-    benefits: "Absorbs oil, Adds volume",
-    directions: "Spray 6 inches away from roots. Massage and brush out."
+  { 
+    id: "10", 
+    name: "Matrix Opti.Care Mask", 
+    price: 750, 
+    description: "For chemically straightened hair.", 
+    image: "https://images.unsplash.com/photo-1556228720-19873de3995d?auto=format&fit=crop&w=600&q=80", 
+    category: "Treatment", 
+    hairType: "Frizzy/Treated", 
+    concern: "Frizz", 
+    rating: 4.6, 
+    isBestseller: true, 
+    isNew: false, 
+    ingredients: "Shea Butter", 
+    benefits: "Tames frizz, smooth finish", 
+    directions: "Use weekly after shampoo." 
+  },
+  { 
+    id: "11", 
+    name: "Streax Walnut Serum", 
+    price: 240, 
+    description: "Instant shine with Walnut oil.", 
+    image: "https://images.unsplash.com/photo-1624456733284-81498b3c678a?auto=format&fit=crop&w=600&q=80", 
+    category: "Serum", 
+    hairType: "Frizzy", 
+    concern: "Frizz", 
+    rating: 4.3, 
+    isBestseller: true, 
+    isNew: false, 
+    ingredients: "Walnut Oil", 
+    benefits: "Instant Shine, frizz control", 
+    directions: "Apply to damp hair ends." 
+  },
+  { 
+    id: "12", 
+    name: "Livon Styling Serum", 
+    price: 275, 
+    description: "Salon finish at home.", 
+    image: "https://images.unsplash.com/photo-1631729371254-42c2892f0e6e?auto=format&fit=crop&w=600&q=80", 
+    category: "Styling", 
+    hairType: "All Types", 
+    concern: "Styling", 
+    rating: 4.3, 
+    isBestseller: false, 
+    isNew: false, 
+    ingredients: "Vitamin E", 
+    benefits: "Easy detangling, smooth styling", 
+    directions: "Apply before drying or styling." 
+  },
+  { 
+    id: "13", 
+    name: "Ashba Botanics Curl Gel", 
+    price: 1199, 
+    description: "Defines curls without crunch.", 
+    image: "https://images.unsplash.com/photo-1586232702178-f044c5f4d4b7?auto=format&fit=crop&w=600&q=80", 
+    category: "Styling", 
+    hairType: "Curly", 
+    concern: "Curl Definition", 
+    rating: 4.9, 
+    isBestseller: true, 
+    isNew: true, 
+    ingredients: "Flaxseed", 
+    benefits: "Humidity protection, defined curls", 
+    directions: "Apply to wet curls, scrunch, air dry." 
+  },
+  { 
+    id: "14", 
+    name: "Arata Hair Gel", 
+    price: 599, 
+    description: "Organic flaxseed strong hold.", 
+    image: "https://images.unsplash.com/photo-1599305090598-fe179d501227?auto=format&fit=crop&w=600&q=80", 
+    category: "Styling", 
+    hairType: "Curly/Wavy", 
+    concern: "Styling", 
+    rating: 4.4, 
+    isBestseller: false, 
+    isNew: false, 
+    ingredients: "Flaxseed", 
+    benefits: "Strong hold, natural ingredients", 
+    directions: "Apply to wet hair, style as desired." 
+  },
+  { 
+    id: "15", 
+    name: "Alps Rosemary Water", 
+    price: 225, 
+    description: "Stimulate hair follicles.", 
+    image: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=600&q=80", 
+    category: "Treatment", 
+    hairType: "Thinning", 
+    concern: "Hair Growth", 
+    rating: 4.1, 
+    isBestseller: true, 
+    isNew: true, 
+    ingredients: "Rosemary Water", 
+    benefits: "Stimulates growth, fresh scalp", 
+    directions: "Spray on scalp daily, do not rinse." 
+  },
+  { 
+    id: "16", 
+    name: "L'Oreal Excellence Creme", 
+    price: 650, 
+    description: "Triple care colour.", 
+    image: "https://images.unsplash.com/photo-1616763355613-2d12521c7d3d?auto=format&fit=crop&w=600&q=80", 
+    category: "Color", 
+    hairType: "Colored", 
+    concern: "Color Protection", 
+    rating: 4.6, 
+    isBestseller: false, 
+    isNew: true, 
+    ingredients: "Pro-Keratin", 
+    benefits: "Covers greys, vibrant color", 
+    directions: "Follow leaflet instructions." 
+  },
+  { 
+    id: "17", 
+    name: "Scalpe Pro Anti-Dandruff", 
+    price: 290, 
+    description: "Medicated shampoo.", 
+    image: "https://images.unsplash.com/photo-1557827983-012eb6ea8dc1?auto=format&fit=crop&w=600&q=80", 
+    category: "Shampoo", 
+    hairType: "Dandruff", 
+    concern: "Dandruff", 
+    rating: 4.7, 
+    isBestseller: false, 
+    isNew: false, 
+    ingredients: "Climbazole", 
+    benefits: "Stops itching, removes flakes", 
+    directions: "Use twice a week for best results." 
+  },
+  { 
+    id: "18", 
+    name: "BBlunt Heat Mist", 
+    price: 450, 
+    description: "Protects up to 230 degrees C.", 
+    image: "https://images.unsplash.com/photo-1624456733284-81498b3c678a?auto=format&fit=crop&w=600&q=80", 
+    category: "Styling", 
+    hairType: "All Types", 
+    concern: "Protection", 
+    rating: 4.5, 
+    isBestseller: true, 
+    isNew: false, 
+    ingredients: "Grapeseed Oil", 
+    benefits: "Heat protection, adds shine", 
+    directions: "Spray on damp hair before styling." 
+  },
+  { 
+    id: "19", 
+    name: "Minimalist Bond Repair", 
+    price: 499, 
+    description: "For bleached/treated hair.", 
+    image: "https://images.unsplash.com/photo-1629198727546-f9e785340eb4?auto=format&fit=crop&w=600&q=80", 
+    category: "Treatment", 
+    hairType: "Damaged", 
+    concern: "Damage Repair", 
+    rating: 4.8, 
+    isBestseller: false, 
+    isNew: true, 
+    ingredients: "Maleic Acid", 
+    benefits: "Repairs bonds, strengthens hair", 
+    directions: "Apply to damp hair, leave 10 mins." 
+  },
+  { 
+    id: "20", 
+    name: "Vega Paddle Brush", 
+    price: 350, 
+    description: "Gentle grooming for all hair types.", 
+    image: "https://images.unsplash.com/photo-1571781926291-28059f04f454?auto=format&fit=crop&w=600&q=80", 
+    category: "Tools", 
+    hairType: "All Types", 
+    concern: "Styling", 
+    rating: 4.6, 
+    isBestseller: false, 
+    isNew: false, 
+    ingredients: "Wood, Nylon", 
+    benefits: "Detangles gently, reduces static", 
+    directions: "Brush from ends to roots." 
   }
 ];
